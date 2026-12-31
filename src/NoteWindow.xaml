@@ -1,0 +1,94 @@
+<Window x:Class="StickyNotes.NoteWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:StickyNotes"
+        Title="Sticky note" WindowStyle="None" AllowsTransparency="True" Background="Transparent" ThemeMode="None"
+        ResizeMode="NoResize" ShowInTaskbar="False" ShowActivated="False" MinWidth="208" MinHeight="148"
+        FontFamily="Segoe UI Variable Text, Segoe UI" UseLayoutRounding="True">
+  <Window.Resources>
+    <Style x:Key="Tool" TargetType="Button">
+      <Setter Property="Width" Value="28"/>
+      <Setter Property="Height" Value="28"/>
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Window}}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Grid Background="Transparent">
+              <Border x:Name="Hover" CornerRadius="8" Background="{TemplateBinding Foreground}" Opacity="0"/>
+              <ContentPresenter x:Name="Face" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.62"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Hover" Property="Opacity" Value="0.09"/>
+                <Setter TargetName="Face" Property="Opacity" Value="1"/>
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="Hover" Property="Opacity" Value="0.16"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="ScrollBar">
+      <Setter Property="Width" Value="6"/>
+      <Setter Property="MinWidth" Value="6"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ScrollBar">
+            <Track x:Name="PART_Track" IsDirectionReversed="True">
+              <Track.Thumb>
+                <Thumb>
+                  <Thumb.Template>
+                    <ControlTemplate TargetType="Thumb">
+                      <Border CornerRadius="2" Margin="1,0" Opacity="0.22" Background="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                    </ControlTemplate>
+                  </Thumb.Template>
+                </Thumb>
+              </Track.Thumb>
+            </Track>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </Window.Resources>
+  <Grid>
+    <!-- The shadow is a separate shape, so the text itself stays sharp. -->
+    <Border x:Name="Shade" Margin="14" CornerRadius="14">
+      <Border.Effect><DropShadowEffect BlurRadius="16" ShadowDepth="3" Direction="270" Opacity="0.26"/></Border.Effect>
+    </Border>
+    <Border x:Name="Card" Margin="14" CornerRadius="14" BorderThickness="1">
+      <Grid>
+        <Grid.RowDefinitions><RowDefinition Height="36"/><RowDefinition/></Grid.RowDefinitions>
+        <Border x:Name="Header" Background="Transparent" CornerRadius="13,13,0,0">
+          <DockPanel Margin="7,5,7,0" LastChildFill="False">
+            <Button x:Name="PinButton" DockPanel.Dock="Right" Style="{StaticResource Tool}"/>
+            <StackPanel x:Name="Tools" DockPanel.Dock="Right" Orientation="Horizontal" Opacity="0">
+              <Button x:Name="ListButton" Style="{StaticResource Tool}" Content="&#xE73A;" ToolTip="Checklist (Ctrl+T)" AutomationProperties.Name="Checklist"/>
+              <Button x:Name="ColorButton" Style="{StaticResource Tool}" Content="&#xE790;" ToolTip="Colour" AutomationProperties.Name="Colour"/>
+              <Button x:Name="DeleteButton" Style="{StaticResource Tool}" Content="&#xE74D;" ToolTip="Delete (can be restored from the tray icon)" AutomationProperties.Name="Delete note"/>
+            </StackPanel>
+            <Button x:Name="AddButton" DockPanel.Dock="Left" Style="{StaticResource Tool}" Content="&#xE710;" Opacity="0" ToolTip="New note (Ctrl+N)" AutomationProperties.Name="New note"/>
+          </DockPanel>
+        </Border>
+        <TextBlock x:Name="Hint" Grid.Row="1" Text="Write something" Margin="18,2,16,0" Opacity="0.4" IsHitTestVisible="False"/>
+        <TextBox x:Name="Body" Grid.Row="1" Margin="16,2,8,14" Padding="0" MinHeight="0" AcceptsReturn="True" TextWrapping="Wrap" BorderThickness="0" Background="Transparent"
+                 VerticalScrollBarVisibility="Auto" UndoLimit="500" SelectionOpacity="0.3" AutomationProperties.Name="Note text">
+          <TextBox.Template>
+            <ControlTemplate TargetType="TextBox"><ScrollViewer x:Name="PART_ContentHost" Focusable="False"/></ControlTemplate>
+          </TextBox.Template>
+        </TextBox>
+        <local:ChecklistLayer x:Name="Boxes" Grid.Row="1" Margin="16,2,8,14"/>
+        <Popup x:Name="Colors" AllowsTransparency="True" StaysOpen="False" Placement="Bottom" PlacementTarget="{Binding ElementName=ColorButton}"
+               HorizontalOffset="-74" PopupAnimation="Fade">
+          <Border Margin="10" Padding="8" CornerRadius="12" Background="#FCFFFFFF" BorderBrush="#18000000" BorderThickness="1">
+            <Border.Effect><DropShadowEffect BlurRadius="10" ShadowDepth="2" Direction="270" Opacity="0.2"/></Border.Effect>
+            <UniformGrid x:Name="Swatches" Columns="4"/>
+          </Border>
+        </Popup>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>
